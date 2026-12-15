@@ -2,9 +2,9 @@
 
 ## 1. Khai báo sử dụng công cụ AI
 
-- Công cụ đã dùng (ghi `Không sử dụng` nếu tự làm hoàn toàn): _(điền)_
-- Mục đích sử dụng: _(điền)_
+- Công cụ đã dùng (ghi `Không sử dụng` nếu tự làm hoàn toàn): Cline (trợ lý lập trình AI) chạy trong môi trường lab.
+- Mục đích sử dụng: Hỗ trợ cài đặt 5 tệp `starter/` theo hợp đồng trong docstring và `GUIDE.md`, sửa 4 lỗi cài sẵn B1–B4, thiết kế hàm thử thách mở `safe_policy_action`, viết stretch ST1/ST2, chạy kiểm thử và điền báo cáo bằng số đo thật từ `results/`. Mọi kết quả đều được tự kiểm chứng bằng `pytest`, `evaluate.py` và `run.py submit-check` trước khi chốt.
 
 ## 2. Kiểm chứng độc lập
 
-- Nêu ít nhất một kết quả hoặc quy tắc cổng bạn đã tự kiểm chứng bằng số đo / kiểm thử đơn vị (nếu AI từng gợi ý sai, nêu rõ chỗ sai và cách phát hiện): _(điền)_
+- Nêu ít nhất một kết quả hoặc quy tắc cổng bạn đã tự kiểm chứng bằng số đo / kiểm thử đơn vị (nếu AI từng gợi ý sai, nêu rõ chỗ sai và cách phát hiện): (1) Tự kiểm chứng B1 bằng ví dụ số độc lập: mảng `[20, 22, 24, 42]` có trung bình 27,0 ms < 33,3 ms nhưng phải cho `drop_rate = 0,25`; bản cài sẵn so trung bình cho 0,0 nên bị phát hiện sai và sửa thành đếm từng khung. (2) Tự kiểm chứng đường cong trễ: chạy lại `latency_stress_curve` cho thấy cả ba cấu hình phẳng tuyệt đối ở 0/100/200 ms (mức suy giảm = 0,000), trùng khớp ghi chú trong `GUIDE.md` rằng 200 ms nằm trong biên an toàn — không suy diễn thêm là hệ thống chịu được trễ lớn hơn. (3) Tự kiểm chứng thử thách mở bằng bộ căng thẳng tự tạo (mặt đường ướt với `brake_eff` 0,45–0,8, trễ tới 0,35–0,5 s, nhiễu khoảng cách, rớt khung, người đi bộ dừng đột ngột, hành lang dài 25 m): chính sách đạt 0 va chạm trên bộ vừa (thang MOD) và 100% điểm công khai P1/P2, thay vì chỉ tối ưu trên dữ liệu mẫu. (4) Một chỗ suýt sai đã tự phát hiện và sửa: khi quét ngưỡng phanh khẩn cho `safe_policy_action`, bản nháp chỉ phanh mạnh khi TTC < 0,45 s cho điểm công khai tối đa nhưng kém an toàn hơn khi biên dừng sau trễ bị hụt (`a_req` cao); tôi đã đổi sang ngưỡng lai theo `a_req` (chỉ vượt trần −1,90 m/s² khi `a_req > 2,30`, và luôn cho phép tới −2,35 trên đường ướt) sau khi đối chiếu cả hai bộ công khai và bộ căng thẳng, giữ mức 70,0/70 trên chấm công khai mà không đánh đổi an toàn ở ca sát.
